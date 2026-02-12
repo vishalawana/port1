@@ -1,0 +1,71 @@
+---
+title: "Building Scalable APIs with Node.js"
+date: "2025-12-15"
+description: "A deep dive into designing and building APIs that can handle millions of requests without breaking a sweat."
+---
+
+# Building Scalable APIs with Node.js
+
+Building APIs that scale isn't just about writing fast code — it's about designing systems that gracefully handle increasing load, fail predictably, and remain maintainable as they grow.
+
+## The Foundation: Architecture Matters
+
+Before writing a single line of code, the architecture decisions you make will determine your ceiling. Here's what I've learned from building APIs that serve millions of requests daily.
+
+### 1. Stateless by Default
+
+Every request should carry all the information needed to process it. No server-side sessions, no sticky sessions, no shared in-memory state between instances.
+
+```typescript
+// Bad: Stateful approach
+let requestCount = 0;
+app.get('/api/data', (req, res) => {
+  requestCount++; // This breaks with multiple instances
+  res.json({ count: requestCount });
+});
+
+// Good: Stateless approach
+app.get('/api/data', async (req, res) => {
+  const count = await redis.incr('request_count');
+  res.json({ count });
+});
+```
+
+### 2. Connection Pooling
+
+Database connections are expensive. Pool them aggressively.
+
+```typescript
+import { Pool } from 'pg';
+
+const pool = new Pool({
+  max: 20,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
+});
+```
+
+### 3. Rate Limiting & Circuit Breakers
+
+Protect your downstream services. Implement rate limiting at the API gateway level and circuit breakers for external service calls.
+
+## Caching Strategies
+
+The fastest request is one you never process. Layer your caching:
+
+- **L1**: In-memory (Node.js process) — microsecond access
+- **L2**: Redis/Memcached — sub-millisecond access  
+- **L3**: CDN — edge-cached responses
+
+## Monitoring & Observability
+
+You can't improve what you can't measure. Instrument everything:
+
+- Request latency (p50, p95, p99)
+- Error rates by endpoint
+- Database query times
+- Queue depths
+
+## Key Takeaways
+
+Scalability is a journey, not a destination. Start simple, measure everything, and optimize where the data tells you to. Premature optimization is still the root of all evil — but informed optimization is your superpower.

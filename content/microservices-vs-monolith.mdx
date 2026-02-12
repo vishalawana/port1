@@ -1,0 +1,70 @@
+---
+title: "Microservices vs Monolith: When to Choose What"
+date: "2026-01-10"
+description: "A pragmatic guide to choosing between microservices and monolithic architecture based on real-world experience."
+---
+
+# Microservices vs Monolith: When to Choose What
+
+The internet is full of hot takes about microservices vs monoliths. Here's my take after building and maintaining both in production.
+
+## Start Monolith, Evolve to Microservices
+
+Unless you have a very specific reason to start with microservices, don't. Here's why:
+
+- **Deployment complexity**: One repo, one deploy vs orchestrating dozens of services
+- **Debugging**: Stack traces that make sense vs distributed tracing nightmares
+- **Development speed**: Ship features in hours, not days
+
+## When Microservices Make Sense
+
+There are legitimate reasons to split:
+
+### Independent Scaling
+
+```
+┌─────────────────┐
+│   API Gateway    │
+└────────┬────────┘
+         │
+    ┌────┴────┐
+    │         │
+┌───▼──┐ ┌──▼───┐
+│ Auth │ │ Feed │  ← Feed needs 10x the compute
+│ (2x) │ │(20x) │
+└──────┘ └──────┘
+```
+
+When one part of your system needs dramatically different scaling characteristics, microservices shine.
+
+### Team Autonomy
+
+When you have 50+ engineers, a monolith becomes a coordination bottleneck. Microservices let teams own their domain end-to-end.
+
+### Technology Diversity
+
+Sometimes the best tool for a job isn't your monolith's language. ML pipelines in Python, real-time services in Go, CRUD APIs in Node.js — microservices enable this.
+
+## The Hidden Costs
+
+What nobody tells you about microservices:
+
+1. **Distributed transactions** — Two-phase commits, sagas, eventual consistency
+2. **Network reliability** — Services will fail, timeouts will happen
+3. **Observability** — You need distributed tracing, centralized logging, service mesh
+4. **Data consistency** — Each service owns its data, joins across services are expensive
+
+## My Decision Framework
+
+| Factor | Monolith | Microservices |
+|--------|----------|---------------|
+| Team size | < 20 devs | > 20 devs |
+| Deploy frequency | Daily | Per-service, continuous |
+| Scaling needs | Uniform | Variable |
+| Domain complexity | Low-medium | High, clear boundaries |
+
+## The Pragmatic Path
+
+Build a well-structured monolith with clear module boundaries. When (not if) you need to extract a service, those boundaries make extraction straightforward.
+
+The best architecture is the one that lets your team ship reliably and evolve with your needs.

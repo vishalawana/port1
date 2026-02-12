@@ -1,26 +1,311 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@plugin "@tailwindcss/typography";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg);
+  --color-surface: var(--srf);
+  --color-surface-light: var(--srf-l);
+  --color-border: var(--bdr);
+  --color-border-light: var(--bdr-l);
+  --color-foreground: var(--fg);
+  --color-muted: var(--mt);
+  --color-accent: var(--acc);
+  --color-accent-dim: var(--acc-d);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Dark theme (default) */
+:root,
+[data-theme="dark"] {
+  --bg: #050505;
+  --srf: #0a0a0a;
+  --srf-l: #111111;
+  --bdr: #1a1a1a;
+  --bdr-l: #252525;
+  --fg: #ededed;
+  --mt: #888888;
+  --acc: #22d3ee;
+  --acc-d: #0e7490;
+}
+
+/* Light theme */
+[data-theme="light"] {
+  --bg: #fafafa;
+  --srf: #ffffff;
+  --srf-l: #f0f0f0;
+  --bdr: #e2e2e2;
+  --bdr-l: #d0d0d0;
+  --fg: #111111;
+  --mt: #666666;
+  --acc: #0891b2;
+  --acc-d: #06b6d4;
+}
+
+/* Base */
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--acc);
+  color: #000;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bdr-l);
+  border-radius: 3px;
+}
+
+/* Prose overrides */
+.prose {
+  --tw-prose-body: var(--fg);
+  --tw-prose-headings: var(--fg);
+  --tw-prose-links: var(--acc);
+  --tw-prose-bold: var(--fg);
+  --tw-prose-code: var(--acc);
+  --tw-prose-pre-bg: var(--srf);
+  --tw-prose-pre-code: var(--fg);
+  --tw-prose-quotes: var(--mt);
+  --tw-prose-quote-borders: var(--bdr-l);
+  --tw-prose-counters: var(--mt);
+  --tw-prose-bullets: var(--bdr-l);
+  --tw-prose-hr: var(--bdr);
+  --tw-prose-th-borders: var(--bdr-l);
+  --tw-prose-td-borders: var(--bdr);
+  --tw-prose-captions: var(--mt);
+}
+
+.prose pre {
+  border: 1px solid var(--bdr);
+  border-radius: 8px;
+}
+
+.prose code::before,
+.prose code::after {
+  display: none;
+}
+
+.prose :where(code):not(:where(pre *)) {
+  background-color: var(--srf-l);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+/* Dot grid background */
+.dot-grid {
+  background-image: radial-gradient(circle, var(--bdr) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Glow effect */
+.glow {
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.08);
+}
+
+.glow:hover {
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+}
+
+[data-theme="light"] .glow {
+  box-shadow: 0 0 20px rgba(8, 145, 178, 0.06);
+}
+
+[data-theme="light"] .glow:hover {
+  box-shadow: 0 0 30px rgba(8, 145, 178, 0.12);
+}
+
+/* Link underline animation */
+.link-underline {
+  position: relative;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: var(--acc);
+  transition: width 0.3s ease;
+}
+
+.link-underline:hover::after {
+  width: 100%;
+}
+
+/* Avatar glow ring */
+.avatar-glow {
+  position: relative;
+}
+
+.avatar-glow::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+      transparent,
+      var(--acc),
+      transparent,
+      var(--acc),
+      transparent);
+  opacity: 0.4;
+  filter: blur(10px);
+  animation: glow-spin 6s linear infinite;
+}
+
+@keyframes glow-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── Hero Section ─── */
+.hero-section {
+  background-color: #f0dcc8;
+  padding-top: 5rem;
+}
+
+.hero-nav {
+  background: transparent;
+}
+
+.hero-nav-link {
+  color: #5a4a3a;
+}
+
+.hero-nav-link:hover {
+  color: #3a2a1a;
+}
+
+.hero-nav-cta {
+  color: #5a4a3a;
+  border-color: #5a4a3a;
+}
+
+.hero-nav-cta:hover {
+  background-color: #5a4a3a;
+  color: #f5e6d3;
+}
+
+[data-theme="dark"] .hero-nav-link {
+  color: #c4a882;
+}
+
+[data-theme="dark"] .hero-nav-link:hover {
+  color: #e8d5b8;
+}
+
+[data-theme="dark"] .hero-nav-cta {
+  color: #c4a882;
+  border-color: #c4a882;
+}
+
+[data-theme="dark"] .hero-nav-cta:hover {
+  background-color: #c4a882;
+  color: #1a1510;
+}
+
+/* Large MERN STACK heading */
+.hero-title-main {
+  font-size: clamp(4rem, 12vw, 12rem);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: 0.02em;
+  color: #c4a882;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* "Developer" subtitle */
+.hero-title-sub {
+  font-size: clamp(1.5rem, 4vw, 4rem);
+  font-weight: 500;
+  color: #8b7355;
+  margin-top: 0.25em;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+/* Portrait image */
+.hero-portrait-wrapper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  max-width: 500px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-portrait {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  object-position: top center;
+  max-height: 80vh;
+  -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 70%);
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 70%);
+}
+
+/* Bottom info sections */
+.hero-info-label {
+  font-size: clamp(1.2rem, 2.5vw, 2rem);
+  font-weight: 700;
+  color: #5a4a3a;
+  line-height: 1.2;
+}
+
+.hero-info-value {
+  font-size: clamp(0.9rem, 1.8vw, 1.4rem);
+  font-weight: 400;
+  color: #8b7355;
+  line-height: 1.3;
+}
+
+/* ─── Dark theme hero overrides ─── */
+[data-theme="dark"] .hero-section {
+  background-color: #1a1510;
+}
+
+[data-theme="dark"] .hero-title-main {
+  color: #4a3f32;
+}
+
+[data-theme="dark"] .hero-title-sub {
+  color: #8b7355;
+}
+
+[data-theme="dark"] .hero-info-label {
+  color: #c4a882;
+}
+
+[data-theme="dark"] .hero-info-value {
+  color: #8b7355;
+}
+
+/* Hero display text — large background typography */
+.hero-display-text {
+  font-size: clamp(5rem, 15vw, 14rem);
+  line-height: 0.85;
+  white-space: nowrap;
 }

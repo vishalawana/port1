@@ -1,0 +1,85 @@
+---
+title: "Database Optimization Techniques I Use Daily"
+date: "2025-11-28"
+description: "Practical database optimization strategies that have saved me from countless performance bottlenecks."
+---
+
+# Database Optimization Techniques I Use Daily
+
+After years of debugging slow queries and firefighting production database issues, here are the optimization techniques that have become second nature.
+
+## Indexing: The 80/20 Rule
+
+Most performance gains come from proper indexing. But more indexes isn't always better — each index has a write cost.
+
+```sql
+-- Composite index for common query patterns
+CREATE INDEX idx_orders_user_status_date 
+ON orders (user_id, status, created_at DESC);
+
+-- Partial index for active records only
+CREATE INDEX idx_active_users 
+ON users (email) 
+WHERE deleted_at IS NULL;
+```
+
+## Query Analysis
+
+Always `EXPLAIN ANALYZE` before deploying:
+
+```sql
+EXPLAIN ANALYZE
+SELECT u.name, COUNT(o.id) as order_count
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.id
+WHERE u.created_at > NOW() - INTERVAL '30 days'
+GROUP BY u.id
+HAVING COUNT(o.id) > 5;
+```
+
+Look for sequential scans on large tables, nested loops where hash joins would be better, and high row estimates vs actual rows.
+
+## Connection Management
+
+Database connections are finite and expensive. Strategies I use:
+
+1. **Connection pooling** with PgBouncer or built-in pool
+2. **Read replicas** for reporting and analytics queries
+3. **Query timeouts** to prevent runaway queries from hogging connections
+
+## N+1 Query Prevention
+
+The silent performance killer. Always eager-load related data:
+
+```typescript
+// Bad: N+1 queries
+const users = await User.findAll();
+for (const user of users) {
+  user.orders = await Order.findAll({ where: { userId: user.id } });
+}
+
+// Good: Single query with join
+const users = await User.findAll({
+  include: [{ model: Order }],
+});
+```
+
+## Partitioning Large Tables
+
+When tables grow beyond tens of millions of rows, partition them:
+
+```sql
+CREATE TABLE events (
+  id BIGSERIAL,
+  event_type TEXT,
+  payload JSONB,
+  created_at TIMESTAMPTZ
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE events_2025_q1 PARTITION OF events
+FOR VALUES FROM ('2025-01-01') TO ('2025-04-01');
+```
+
+## The Bottom Line
+
+Database optimization is about understanding your data access patterns and designing your schema and queries around them. Profile first, optimize second, and always measure the impact.
